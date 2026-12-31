@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midnight Pool · Watch the Film, Then Step Inside It</title>
+  <meta name="description" content="A 10-second rooftop pool thriller that started as a video challenge on X—rebuilt from scratch in rapid iterations, then opened into a live 3D scene you can step inside.">
+  <meta property="og:title" content="Midnight Pool · From a 10-Second Video to a Living 3D Scene">
+  <meta property="og:description" content="Watch the 10-second film, then step straight into the rooftop pool in live 3D—look 360° around the hovering helicopter and dive underwater.">
+  <meta property="og:image" content="cover.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23070a10'/><circle cx='16' cy='16' r='9' fill='none' stroke='%238fd0ff' stroke-width='2.4'/><circle cx='16' cy='16' r='3.2' fill='%23ff4b3e'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="eyebrow">Interactive Demo · Film + Live 3D</span>
+      </div>
+      <h1>Midnight Pool</h1>
+      <p class="lede">What started as a 10-second video challenge on X—recreated from scratch in code, then opened up so you can step straight inside the pool.</p>
+    </header>
+
+    <section class="theater" id="theater" aria-label="Midnight Pool interactive stage">
+      <div class="mode-bar">
+        <div class="mode-switch" role="tablist" aria-label="Choose experience mode">
+          <button class="mode-btn active" id="tab-film" data-mode="film" role="tab" aria-selected="true" type="button">
+            <span class="dot red" aria-hidden="true"></span>
+            Watch the 10s Film
+          </button>
+          <button class="mode-btn" id="tab-live" data-mode="live" role="tab" aria-selected="false" type="button">
+            <span class="dot blue" aria-hidden="true"></span>
+            Step Inside (Live 3D)
+          </button>
+        </div>
+        <span class="mode-status" id="mode-status">10-second cut with sound</span>
+      </div>
+
+      <div class="stage" id="stage" data-mode="film">
+        <!-- Mode 1: Pre-rendered 10-second cinema film -->
+        <video id="film-video" src="media/midnight-pool-final.mp4" poster="cover.jpg" playsinline preload="metadata"></video>
+
+        <!-- Clean first-visit Play prompt over the poster frame -->
+        <button class="play-cover" id="play-cover" type="button" aria-label="Play the 10-second Midnight Pool film">
+          <span class="play-circle" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg>
+          </span>
+          <span class="play-meta">
+            <span class="play-label">Play 10-Second Film</span>
+            <span class="play-sub">Best with sound on · then step inside the scene</span>
+          </span>
+        </button>
+
+        <!-- Seamless handoff when the 10-second film finishes -->
+        <div class="handoff-overlay" id="handoff-overlay" hidden>
+          <div class="handoff-card">
+            <span class="handoff-kicker">The 10-second clip ended</span>
+            <h2>The rooftop is still live.</h2>
+            <p>Take the camera yourself—look 360° around the hovering helicopter and dip back beneath the waterline.</p>
+            <div class="handoff-actions">
+              <button class="btn primary" id="handoff-enter" type="button">Step Inside the Pool →</button>
+              <button class="btn ghost" id="handoff-replay" type="button">Replay Film</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2: Live interactive 3D WebGL2 canvas -->
+        <canvas id="live-canvas" aria-label="Live interactive 3D rooftop pool and hovering helicopter"></canvas>
+
+        <!-- Live 3D WebGL fallback notice (only shown if browser lacks WebGL2) -->
+        <div class="fallback-overlay" id="webgl-fallback" hidden>
+          <div class="handoff-card">
+            <span class="handoff-kicker">Live 3D Unavailable</span>
+            <h2>Your browser doesn’t support WebGL2.</h2>
+            <p>The 10-second film above still plays at full quality—try opening this page in Chrome, Safari, Firefox, or Edge on a modern phone or laptop to step inside the 3D pool.</p>
+            <button class="btn ghost" id="fallback-back" type="button">Back to the 10s Film</button>
+          </div>
+        </div>
+
+        <!-- Minimal HUD hint inside Live 3D -->
+        <div class="live-hint" id="live-hint" hidden>
+          <span class="hint-desktop">Drag to look 360° · WASD or arrows to move · Space to dive</span>
+          <span class="hint-mobile">Drag to look 360° · Tap Dive to go underwater</span>
+        </div>
+      </div>
+
+      <!-- Contextual action strip under stage -->
+      <div class="stage-bar" id="film-bar">
+        <span class="bar-note">Watch the 10-second shot first—or jump straight into the live 3D pool anytime.</span>
+        <button class="btn accent" id="quick-enter" type="button">Step Inside Live 3D →</button>
+      </div>
+
+      <div class="stage-bar live-bar" id="live-bar" hidden>
+        <div class="live-controls">
+          <button class="btn primary" id="btn-dive" type="button">Dive Underwater</button>
+          <button class="btn ghost" id="btn-audio" type="button" aria-pressed="true">Sound: On</button>
+          <button class="btn ghost" id="btn-reset" type="button">Reset View</button>
+          <button class="btn ghost" id="btn-fullscreen" type="button">Fullscreen</button>
+        </div>
+        <span class="depth-readout" id="depth-readout">Above water</span>
+      </div>
+    </section>
+
+    <!-- Plain-English Story -->
+    <section class="story-block" aria-labelledby="origin-heading">
+      <div class="section-head">
+        <span class="sec-kicker">The Idea</span>
+        <h2 id="origin-heading">From a Static Video Prompt to a Place You Can Enter</h2>
+      </div>
+      <div class="origin-card">
+        <p class="origin-lead">
+          It started with a viral post on X showing a 10-second AI-coded video clip that took 7–10 hours to render:
+          <em>floating just underwater in a rooftop swimming pool at midnight, red neon shimmering across the surface, a searchlight sweeping the tiles, then coming up for air eye to eye with a hovering helicopter.</em>
+        </p>
+        <p class="origin-body">
+          We wanted to test two things in a single day: first, how close we could get to that cinematic feel in rapid 10-minute iterations; and second, whether we could push past static video altogether by turning the exact same scene into a live 3D space anyone can open in a browser and explore.
+        </p>
+      </div>
+    </section>
+
+    <!-- Plain-English 4-Iteration Timeline -->
+    <section class="iterations" aria-labelledby="iter-heading">
+      <div class="section-head">
+        <span class="sec-kicker">How It Evolved</span>
+        <h2 id="iter-heading">Four Iterations in One Day</h2>
+        <p class="sec-intro">Each pass started from looking closely at the previous one—spotting what felt flat, adding physical realism, and then breaking through the screen.</p>
+      </div>
+
+      <div class="iter-grid">
+        <article class="iter-card">
+          <div class="iter-media">
+            <img src="assets/v1-still.jpg" alt="Iteration 1 frame showing the first 10-minute pure-code helicopter hovering over the midnight pool" loading="lazy">
+            <span class="iter-badge">Iteration 1 · 10 min</span>
+          </div>
+          <div class="iter-body">
+            <h3>First 10-Minute Film (Built From Scratch)</h3>
+            <p>Starting from a blank screen, we wrote a custom graphics engine and generated the entire 10-second film purely with code—every pool tile, wave ripple, searchlight beam, and the helicopter itself—plus a synthesized soundtrack that shifts from muffled underwater bass to open night air when you surface.</p>
+            <div class="iter-foot">
+              <button class="btn-link" data-preview-src="media/iteration-1.mp4" data-preview-title="Iteration 1 · First 10-Minute Film" data-preview-desc="Our very first 10-minute pure-code pass in 16:9—before the pool ladder, underwater lamps, or cinema widescreen framing." type="button">▶ Watch 10s Cut</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="iter-card">
+          <div class="iter-media">
+            <img src="assets/v2-still.jpg" alt="Iteration 2 widescreen cinema scope frame with chrome pool ladder, crimson coping glow, and helicopter spray" loading="lazy">
+            <span class="iter-badge">Iteration 2 · +10 min</span>
+          </div>
+          <div class="iter-body">
+            <h3>Widescreen Cinema &amp; Physical Detail Pass</h3>
+            <p>After a candid critique round with a second AI collaborator (Wren), we rebuilt the shot in widescreen cinema scope and added the physical cues that sell the moment: a chrome pool ladder anchoring the waterline, recessed underwater lamps, wet-lens blur as water sheets off the camera, rising air bubbles, and a closer helicopter kicking up rotor spray.</p>
+            <div class="iter-foot">
+              <button class="btn-link" data-preview-src="media/iteration-2.mp4" data-preview-title="Iteration 2 · Widescreen Cinema & Realism Pass" data-preview-desc="Added the stainless pool ladder, glowing underwater lamps, wet-lens breach blur, hollow bubbles, and closer rotor downwash." type="button">▶ Watch 10s Cut</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="iter-card highlight">
+          <div class="iter-media">
+            <img src="assets/v3-still.jpg" alt="Iteration 3 live WebGL2 rooftop pool scene with wraparound skyline and riveted helicopter skin" loading="lazy">
+            <span class="iter-badge blue">Iteration 3 · Live Browser 3D</span>
+          </div>
+          <div class="iter-body">
+            <h3>Breaking Through the Screen (Enter the Scene)</h3>
+            <p>Next, we realized the exact same 3D scene powering the rendered movie could run live right inside a regular web browser. We wrapped it with a full 360° midnight skyline and weathered aircraft skin, then handed over camera control—so instead of only watching the 10-second clip, you can look around the rooftop and dive underwater yourself.</p>
+            <div class="iter-foot">
+              <button class="btn-link blue" id="iter-enter-live" type="button">↗ Try Live 3D Above</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="iter-card">
+          <div class="iter-media">
+            <img src="assets/v4-still.jpg" alt="Iteration 4 living-room Xbox edition built as a lightweight 3D world with spatial audio" loading="lazy">
+            <span class="iter-badge">Iteration 4 · Living Room</span>
+          </div>
+          <div class="iter-body">
+            <h3>Rebuilt for the TV, Controller &amp; 3D Sound</h3>
+            <p>Finally, we pushed the same scene onto a living-room Xbox browser—rebuilding the rooftop pool as a lightweight 3D world tuned for game controllers, paired with layered spatial audio so the helicopter blades, splashes, and underwater hum respond naturally as you swim around the pool.</p>
+            <div class="iter-foot">
+              <span class="iter-meta">Controller-first · Layered spatial audio</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p>Created by <strong>Christopher</strong> in collaboration with <strong>Neon</strong> (Gemini 4 Neon) and <strong>Wren</strong> (GPT-6.3 Astra).</p>
+      <p class="footer-sub">December 2026 · Built from scratch in one day</p>
+    </footer>
+  </main>
+
+  <!-- Clean modal video player for watching Iteration 1 & Iteration 2 cuts -->
+  <div class="modal-backdrop" id="preview-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title">Iteration Preview</h3>
+          <p id="modal-desc"></p>
+        </div>
+        <button class="modal-close" id="modal-close" type="button" aria-label="Close preview">✕</button>
+      </div>
+      <div class="modal-video-wrap">
+        <video id="modal-video" controls playsinline preload="metadata"></video>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
